@@ -114,6 +114,15 @@ def convert_ossie_metric(
                 ctx=ctx,
             )
 
+        with ctx.problem_scope("extended_metadata"):
+            if metadata := ossie_metric.extended_metadata:
+                with ctx.problem_scope("group_labels"):
+                    if metadata.group_labels is not None:
+                        ctx.warn("Not supported", code="group-labels")
+                with ctx.problem_scope("desired_direction"):
+                    if metadata.desired_direction is not None:
+                        ctx.warn("Not supported", code="desired-direction")
+
         with ctx.problem_scope("ai_context"):
             if ossie_metric.ai_context is not None:
                 ctx.warn("Not supported", code="ai-context")

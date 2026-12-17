@@ -17,7 +17,12 @@
 
 import pytest
 from inline_snapshot import snapshot
-from ossie import OssieAIContextObject, OssieNonportableExtension
+from ossie import (
+    OssieAIContextObject,
+    OssieDesiredDirection,
+    OssieMetricExtendedMetadata,
+    OssieNonportableExtension,
+)
 
 from ossie_hex.hex import HexDataType
 from ossie_hex.ossie_to_hex.context import (
@@ -248,3 +253,22 @@ def test_analysis_failure_does_not_add_duplicate_problem(ctx: ExportContext) -> 
 
     assert result is None
     assert ctx.problems == initial_problems
+
+
+def test_warns_about_unsupported_metric_metadata(ctx: ExportContext) -> None:
+    metadata = OssieMetricExtendedMetadata(
+        hidden=True,
+        group_labels=["Sales"],
+        desired_direction=OssieDesiredDirection.HIGHER_IS_BETTER,
+    )
+    foo = Quick.metric("foo", "Integer", "bar.baz", extended_metadata=metadata)
+
+    result = convert_ossie_metric(foo, ctx=ctx)
+
+    assert result is not None
+    assert problems_snapshot(ctx.problems, include_causes=True) == snapshot("""\
+[WARNING] Not supported
+Cause: ['foo', 'extended_metadata', 'group_labels']
+
+[WARNING] Not supported
+Cause: ['foo', 'extended_metadata', 'desired_direction']""")

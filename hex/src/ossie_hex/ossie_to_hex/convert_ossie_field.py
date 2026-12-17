@@ -70,6 +70,18 @@ def convert_ossie_field(
             # in the case that it's _not_ a time dimension, the datatype should fully
             # describe it, so no action is needed
 
+        with ctx.problem_scope("extended_metadata"):
+            if metadata := ossie_field.extended_metadata:
+                with ctx.problem_scope("group_labels"):
+                    if metadata.group_labels is not None:
+                        ctx.warn("Not supported", code="group-labels")
+                with ctx.problem_scope("default_aggregation"):
+                    if metadata.default_aggregation is not None:
+                        ctx.warn("Not supported", code="default-aggregation")
+                with ctx.problem_scope("default_time_granularity"):
+                    if metadata.default_time_granularity is not None:
+                        ctx.warn("Not supported", code="default-time-granularity")
+
         with ctx.problem_scope("ai_context"):
             if ossie_field.ai_context is not None:
                 ctx.warn("Not supported", code="ai-context")

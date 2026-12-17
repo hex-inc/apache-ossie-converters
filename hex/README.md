@@ -180,7 +180,7 @@ export.
 | Connections               | Relationship                                   | Relation                                                                 |
 | Arbitrary join condition  | _Not supported beyond column-pair equality._   | Relation `join_sql`                                                      |
 | Explicit join cardinality | _Not supported beyond many-to-one direction._  | Relation `type`                                                          |
-| Quantitative measures     | Metric                                         | Measure                                                                  |
+| Quantitative measures     | Metric (model-scoped) (_dataset-scoped not supported_) | Measure                                                          |
 | Unique identifier         | Dataset / Field / Metric / Relationship `name` | Model / Dimension / Measure / Relation `id`                              |
 | Display metadata          | Field / Metric `description`, Field `label`    | Model / Dimension / Measure / Relation `name`, `description`             |
 | AI context                | `ai_context`                                   | _Not supported._                                                         |

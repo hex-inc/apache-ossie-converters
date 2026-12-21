@@ -19,6 +19,7 @@ import pytest
 from inline_snapshot import snapshot
 from ossie import (
     OssieAIContextObject,
+    OssieDesiredDirection,
     OssieMetricExtendedMetadata,
     OssieNonportableExtension,
 )
@@ -408,3 +409,24 @@ def test_vendor_agg_preserves_the_function_and_converts_the_field(
     measure, _ = result
     assert measure.func_sql == snapshot("AGG(${baz})")
     assert not ctx.problems
+
+
+def test_warns_about_unsupported_model_metric_metadata(ctx: ExportContext) -> None:
+    metadata = OssieMetricExtendedMetadata(
+        hidden=True,
+        group_labels=["Sales"],
+        desired_direction=OssieDesiredDirection.HIGHER_IS_BETTER,
+    )
+    foo = Quick.metric("foo", "Integer", "bar.baz", extended_metadata=metadata)
+
+    result = convert_ossie_model_metric(foo, ctx=ctx)
+
+    assert result is not None
+    hex_measure, _ = result
+    assert hex_measure.visibility == HexVisibility.INTERNAL
+    assert problems_snapshot(ctx.problems, include_causes=True) == snapshot("""\
+[WARNING] Not supported
+Cause: ['foo', 'extended_metadata', 'group_labels']
+
+[WARNING] Not supported
+Cause: ['foo', 'extended_metadata', 'desired_direction']""")
